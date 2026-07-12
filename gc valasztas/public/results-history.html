@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Korábbi választások - Groupchat Választási Iroda</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="button">
+            <a href="/elections.html">Szavazás</a>
+            <a href="/results-live.html">Élő eredmények</a>
+            <a href="/results-history.html">Korábbi választások</a>
+            <a href="/candidate-apply.html">Indulok jelöltként</a>
+    </div>
+    <div class="header">
+        <a href="/index.html">
+            <img src="/assets/gc_valasztasi_iroda.png" alt="Groupchat Választási Iroda logó" height="35px" >
+        </a>
+        <h1>Groupchat Választási Iroda</h1>
+        <div class="top-right">
+        <a href="/login.html">Bejelentkezés</a>
+        </div>
+    </div>
+
+    <div class="page">
+        <h1>Korábbi választások</h1>
+        <div class="field-row">
+            <div class="field">
+                <label for="search">Keresés</label>
+                <input type="text" id="search" placeholder="Választás neve...">
+            </div>
+            <div class="field">
+                <label for="sort">Rendezés</label>
+                <select id="sort">
+                    <option value="newest">Legújabb elöl</option>
+                    <option value="oldest">Legrégebbi elöl</option>
+                </select>
+            </div>
+        </div>
+        <div id="alert-container"></div>
+        <div id="list" class="card-grid"></div>
+    </div>
+
+    <div class="footer">
+        <p>&copy; 2026 Groupchat Választási Iroda - Weboldalverzió: 0.2</p>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/ui.js"></script>
+    <script src="/js/nav.js"></script>
+    <script src="/js/pages/results-history.js"></script>
+</body>
+</html>

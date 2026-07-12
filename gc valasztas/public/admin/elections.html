@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Választások - Admin - Groupchat Választási Iroda</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="button">
+            <a href="/admin/dashboard.html">Admin Dashboard</a>
+            <a href="/admin/users.html">Felhasználók</a>
+            <a href="/admin/elections.html">Választások</a>
+            <a href="/admin/candidate-requests.html">Jelentkezések</a>
+    </div>
+    <div class="header">
+        <a href="/index.html">
+            <img src="/assets/gc_valasztasi_iroda.png" alt="Groupchat Választási Iroda logó" height="35px" >
+        </a>
+        <h1>Groupchat Választási Iroda</h1>
+        <div class="top-right">
+        <a href="/login.html">Bejelentkezés</a>
+        </div>
+    </div>
+
+    <div class="page">
+        <h1>Választások kezelése</h1>
+        <div id="alert-container"></div>
+
+        <div class="tabs">
+            <button class="tab active" data-tab="live">Élő választások</button>
+            <button class="tab" data-tab="referendum">Népszavazások</button>
+            <button class="tab" data-tab="history">Korábbi választások</button>
+        </div>
+
+        <div id="tab-live" class="tab-panel"></div>
+        <div id="tab-referendum" class="tab-panel" style="display:none;"></div>
+        <div id="tab-history" class="tab-panel" style="display:none;"></div>
+    </div>
+
+    <div class="footer">
+        <p>&copy; 2026 Groupchat Választási Iroda - Weboldalverzió: 0.2</p>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/ui.js"></script>
+    <script src="/js/nav.js"></script>
+    <script src="/js/pages/admin-elections.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+node_modules
+npm-debug.log
+.git
+.gitignore
+README.md
+.env
+.DS_Store
+prisma/database/*.db
+prisma/database/*.db-journal
+uploads/*
+.vscode
+.idea

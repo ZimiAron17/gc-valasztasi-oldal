@@ -1,0 +1,38 @@
+services:
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    image: gc-valasztas-server:latest
+    container_name: gc-valasztas-server
+    restart: unless-stopped
+    ports:
+      - "8080:3000"
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: "file:./database/dev.db"
+      PORT: 3000
+      CORS_ORIGIN: "http://localhost:8080"
+      JWT_SECRET: ${JWT_SECRET:-please-change-this-secret}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+      BCRYPT_SALT_ROUNDS: 12
+      CSRF_SECRET: ${CSRF_SECRET:-please-change-this-secret}
+      UPLOAD_DIR: "uploads"
+      MAX_UPLOAD_SIZE_MB: 5
+      ADMIN_NAME: ${ADMIN_NAME:-Admin}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@example.com}
+      ADMIN_BIRTHDATE: ${ADMIN_BIRTHDATE:-1990-01-01}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-ChangeMe123!}
+    volumes:
+      - gc-db:/app/prisma/database
+      - gc-uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  gc-db:
+  gc-uploads:

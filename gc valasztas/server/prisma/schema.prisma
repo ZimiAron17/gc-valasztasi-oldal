@@ -1,0 +1,221 @@
+// Prisma schema for the Groupchat Választási Iroda voting platform.
+// SQLite for development; swapping to MySQL/PostgreSQL later only requires
+// changing `provider` + `url` below (Prisma's query API stays the same).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Normalized roles table (rather than a hardcoded enum) so new roles can be
+// added later without a schema migration touching the User table's shape.
+model Role {
+  id    Int    @id @default(autoincrement())
+  name  String @unique // "ADMIN" | "USER"
+  users User[]
+
+  @@map("roles")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  publicId  String   @unique // human-facing ID, format AA000-000
+  name      String
+  birthDate DateTime
+  email     String   @unique
+  passwordHash String
+
+  // Plaintext temp password, visible to admins on the Users page only until
+  // the user completes their first login and sets their own password.
+  tempPasswordPlain String?
+  mustChangePassword Boolean @default(true)
+
+  roleId Int
+  role   Role   @relation(fields: [roleId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  candidateRequests   CandidateRequest[]
+  electionCandidacies ElectionCandidate[]
+  votes               Vote[]
+  referendumVotes     ReferendumVote[]
+
+  @@map("users")
+}
+
+model Election {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  type        String   @default("STANDARD") // STANDARD | PRESIDENTIAL
+  startDate   DateTime
+  endDate     DateTime
+  status      String   @default("UPCOMING") // UPCOMING | ACTIVE | CLOSED | ARCHIVED
+  archived    Boolean  @default(false)
+
+  // Only meaningful when type = PRESIDENTIAL. Admin-adjustable weights applied
+  // to each list's vote count when computing the final score.
+  multiplierListA Float @default(4)
+  multiplierListB Float @default(1)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  candidates        ElectionCandidate[]
+  votes             Vote[]
+  candidateRequests CandidateRequest[]
+
+  @@map("elections")
+}
+
+model ElectionCandidate {
+  id            String @id @default(uuid())
+  electionId    String
+  election      Election @relation(fields: [electionId], references: [id], onDelete: Cascade)
+
+  // Linked to a real registered user for live elections (needed for the
+  // self-vote check on presidential elections). Null for candidates entered
+  // manually as part of a historical/archived election record.
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id])
+
+  candidateName String
+  partyName     String
+  partyColor    String
+  partyLogo     String?
+
+  createdAt DateTime @default(now())
+
+  votes Vote[]
+
+  @@map("election_candidates")
+}
+
+// A single vote cast by a user. For STANDARD elections `list` is always
+// "SINGLE" so the unique constraint below allows exactly one row per
+// (user, election). For PRESIDENTIAL elections each voter casts one vote on
+// list "A" and one on list "B", so two rows are allowed — but never two on
+// the same list.
+model Vote {
+  id          String   @id @default(uuid())
+  userId      String
+  electionId  String
+  candidateId String
+  list        String   @default("SINGLE") // SINGLE | A | B
+  votedAt     DateTime @default(now())
+
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  election  Election          @relation(fields: [electionId], references: [id], onDelete: Cascade)
+  candidate ElectionCandidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, electionId, list])
+  @@map("votes")
+}
+
+model CandidateRequest {
+  id         String @id @default(uuid())
+  userId     String
+  user       User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  electionId String
+  election   Election @relation(fields: [electionId], references: [id], onDelete: Cascade)
+
+  partyName  String
+  partyColor String
+  partyLogo  String?
+
+  status     String  @default("PENDING") // PENDING | APPROVED | REJECTED
+  reviewedAt DateTime?
+  reviewedBy String?
+
+  createdAt DateTime @default(now())
+
+  @@unique([userId, electionId])
+  @@map("candidate_requests")
+}
+
+model Referendum {
+  id          String  @id @default(uuid())
+  title       String
+  description String?
+  startDate   DateTime
+  endDate     DateTime
+  status      String  @default("UPCOMING") // UPCOMING | ACTIVE | CLOSED | ARCHIVED
+  archived    Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  options ReferendumOption[]
+  votes   ReferendumVote[]
+
+  @@map("referendums")
+}
+
+model ReferendumOption {
+  id           String @id @default(uuid())
+  referendumId String
+  referendum   Referendum @relation(fields: [referendumId], references: [id], onDelete: Cascade)
+  label        String
+
+  votes ReferendumVote[]
+
+  @@map("referendum_options")
+}
+
+model ReferendumVote {
+  id           String   @id @default(uuid())
+  userId       String
+  referendumId String
+  optionId     String
+  votedAt      DateTime @default(now())
+
+  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  referendum Referendum       @relation(fields: [referendumId], references: [id], onDelete: Cascade)
+  option     ReferendumOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, referendumId])
+  @@map("referendum_votes")
+}
+
+// Elections entered directly by an admin as a historical record (no live
+// voting ever took place — vote counts are typed in by hand). Kept separate
+// from Election/Vote so the read-only historical archive can never be
+// mutated by anything in the live voting flow.
+model ArchivedElection {
+  id            String   @id @default(uuid())
+  title         String
+  description   String?
+  type          String   @default("STANDARD") // STANDARD | PRESIDENTIAL
+  electionDate  DateTime
+
+  multiplierListA Float @default(4)
+  multiplierListB Float @default(1)
+
+  createdAt DateTime @default(now())
+
+  candidates ArchivedElectionCandidate[]
+
+  @@map("archived_elections")
+}
+
+model ArchivedElectionCandidate {
+  id                 String @id @default(uuid())
+  archivedElectionId String
+  archivedElection   ArchivedElection @relation(fields: [archivedElectionId], references: [id], onDelete: Cascade)
+
+  candidateName String
+  partyName     String
+  partyColor    String
+  partyLogo     String?
+
+  // voteCountA is the only count used for STANDARD; both are used for
+  // PRESIDENTIAL (scored with the multipliers stored on the parent record).
+  voteCountA Int @default(0)
+  voteCountB Int @default(0)
+
+  @@map("archived_election_candidates")
+}

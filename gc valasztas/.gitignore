@@ -1,0 +1,11 @@
+node_modules/
+server/prisma/database/*.db
+server/prisma/database/*.db-journal
+server/uploads/logos/*
+server/uploads/candidates/*
+!server/uploads/logos/.gitkeep
+!server/uploads/candidates/.gitkeep
+.env
+.env.local
+*.log
+.DS_Store

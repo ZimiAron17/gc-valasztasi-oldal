@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profil - Groupchat Választási Iroda</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="button">
+            <a href="/elections.html">Szavazás</a>
+            <a href="/results-live.html">Élő eredmények</a>
+            <a href="/results-history.html">Korábbi választások</a>
+            <a href="/candidate-apply.html">Indulok jelöltként</a>
+    </div>
+    <div class="header">
+        <a href="/index.html">
+            <img src="/assets/gc_valasztasi_iroda.png" alt="Groupchat Választási Iroda logó" height="35px" >
+        </a>
+        <h1>Groupchat Választási Iroda</h1>
+        <div class="top-right">
+        <a href="/login.html">Bejelentkezés</a>
+        </div>
+    </div>
+
+    <div class="page">
+        <h1>Profil</h1>
+        <div id="alert-container"></div>
+
+        <div id="force-change-section" style="display:none;">
+            <div class="alert alert-info">Első bejelentkezés: az ideiglenes jelszavad helyett adj meg egy újat, mielőtt folytatnád.</div>
+            <form class="form" id="force-change-form">
+                <div class="field">
+                    <label for="fc-current">Ideiglenes jelszó</label>
+                    <input type="password" id="fc-current" required>
+                </div>
+                <div class="field">
+                    <label for="fc-new">Új jelszó</label>
+                    <input type="password" id="fc-new" required minlength="8">
+                </div>
+                <button type="submit" class="btn" id="fc-submit">Jelszó megadása</button>
+            </form>
+        </div>
+
+        <div id="profile-section" style="display:none;">
+            <table class="table" id="profile-table"></table>
+
+            <h2>Jelszó módosítása</h2>
+            <form class="form" id="change-password-form">
+                <div class="field">
+                    <label for="cp-current">Jelenlegi jelszó</label>
+                    <input type="password" id="cp-current" required>
+                </div>
+                <div class="field">
+                    <label for="cp-new">Új jelszó</label>
+                    <input type="password" id="cp-new" required minlength="8">
+                </div>
+                <button type="submit" class="btn" id="cp-submit">Jelszó módosítása</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>&copy; 2026 Groupchat Választási Iroda - Weboldalverzió: 0.2</p>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/ui.js"></script>
+    <script src="/js/nav.js"></script>
+    <script src="/js/pages/profile.js"></script>
+</body>
+</html>
